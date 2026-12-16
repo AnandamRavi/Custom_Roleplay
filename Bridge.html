@@ -3,39 +3,45 @@
 <head><base target="_top"></head>
 <body>
 <script>
-  // Only accept messages from the published GitHub Pages site.
-  // The repository's GitHub Pages origin is stable even if the page path changes.
   const ALLOWED_PARENT_ORIGIN = "https://anandamravi.github.io";
   const TRUSTED_METHODS = ["generateScenario", "refineScenario", "generateAlternative"];
+  let readyTimer = null;
 
-  function sendToParent(message) {
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage(Object.assign({source:"custom-roleplay-bridge"}, message), "*");
+  // HTML Service is nested inside the Apps Script web-app iframe.
+  // Send to the top-level GitHub Pages window, not to window.parent.
+  function sendToPage(message) {
+    if (window.top && window.top !== window) {
+      window.top.postMessage(
+        Object.assign({source:"custom-roleplay-bridge"}, message),
+        ALLOWED_PARENT_ORIGIN
+      );
     }
   }
 
   window.addEventListener("message", function(event) {
-    if (event.origin !== ALLOWED_PARENT_ORIGIN || event.source !== window.parent) return;
+    if (event.origin !== ALLOWED_PARENT_ORIGIN || event.source !== window.top) return;
     const request = event.data || {};
     if (request.source !== "custom-roleplay-page") return;
+
     if (request.type === "ready-ack") {
       if (readyTimer) clearInterval(readyTimer);
       readyTimer = null;
       return;
     }
+
     if (!request.id) return;
     if (TRUSTED_METHODS.indexOf(request.method) === -1) {
-      sendToParent({id:request.id, success:false, error:"That operation is not available."});
+      sendToPage({id:request.id, success:false, error:"That operation is not available."});
       return;
     }
 
     const args = Array.isArray(request.args) ? request.args : [];
     const runner = google.script.run
       .withSuccessHandler(function(result) {
-        sendToParent({id:request.id, success:true, result:result});
+        sendToPage({id:request.id, success:true, result:result});
       })
       .withFailureHandler(function(error) {
-        sendToParent({
+        sendToPage({
           id:request.id,
           success:false,
           error:error && error.message ? error.message : String(error)
@@ -47,8 +53,7 @@
     else if (request.method === "generateAlternative") runner.generateAlternative(args[0], args[1]);
   });
 
-  let readyTimer = null;
-  function announceReady() { sendToParent({type:"ready"}); }
+  function announceReady() { sendToPage({type:"ready"}); }
   announceReady();
   readyTimer = setInterval(announceReady, 700);
   setTimeout(function() {
