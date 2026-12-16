@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-  
+  <base target="_top">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
     :root { color-scheme:light; --ink:#202938; --muted:#667085; --line:#e1e6ee; --accent:#2457a6; --soft:#f3f6fb; --green:#18794e; --amber:#8a5b00; }
@@ -47,6 +48,7 @@
   </style>
 </head>
 <body>
+<iframe id="appsScriptBridge" title="Apps Script connection" aria-hidden="true" style="display:none;width:0;height:0;border:0"></iframe>
 <main>
   <section class="panel">
     <div class="eyebrow">Workplace communication practice</div>
@@ -57,7 +59,7 @@
       <p>“I'm working on a project for a UK client. We've discovered a technical issue that could delay delivery, and I need to explain the situation and discuss options with the client.”</p>
     </div>
     <label for="description"><strong>What scenario would you like to create?</strong></label>
-    <textarea id="description" maxlength="2500" placeholder="Describe the workplace conversation you want the learner to practise…"></textarea>
+    <textarea id="description" maxlength="2500" placeholder="Describe the situation in your own words…"></textarea>
     <div class="actions"><button class="primary" id="generateBtn" onclick="generate()">Generate my scenario</button></div>
     <div class="status" id="status" aria-live="polite"></div>
   </section>
@@ -109,6 +111,53 @@
 </main>
 
 <script>
+  // Add the deployed Apps Script web-app URL here. It must end in /exec.
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzLxAKnRmPj30Gw6buKct2s8M9v-Wl0gq0p3cB9a6c9bfr_OHADyiGuI6IH89IGbAlDDw/exec";
+  const BRIDGE_ORIGIN = "https://anandamravi.github.io";
+  const bridgeFrame = document.getElementById("appsScriptBridge");
+  let bridgeReady = false;
+  let bridgeRequestId = 0;
+  const bridgePending = new Map();
+
+  function sendBridgeMessage(message) {
+    if (!bridgeFrame || !bridgeFrame.contentWindow) throw new Error("The Apps Script connection is not ready.");
+    bridgeFrame.contentWindow.postMessage(message, "*");
+  }
+
+  window.addEventListener("message", event => {
+    if (event.source !== bridgeFrame.contentWindow) return;
+    const data = event.data || {};
+    if (data.source !== "custom-roleplay-bridge") return;
+    if (data.type === "ready") { bridgeReady = true; return; }
+    if (!data.id) return;
+    const pending = bridgePending.get(data.id);
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    bridgePending.delete(data.id);
+    if (data.success) pending.resolve(data.result);
+    else pending.reject(new Error(data.error || "The Apps Script request failed."));
+  });
+
+  if (APPS_SCRIPT_URL && !APPS_SCRIPT_URL.includes("PASTE_YOUR_")) {
+    bridgeFrame.src = APPS_SCRIPT_URL + (APPS_SCRIPT_URL.includes("?") ? "&" : "?") + "bridge=1";
+  }
+
+  function callAppsScript(method, args) {
+    return new Promise((resolve, reject) => {
+      if (!bridgeReady) {
+        reject(new Error("The Apps Script connection is not ready. Check the web-app URL and reload this page."));
+        return;
+      }
+      const id = "cr-" + (++bridgeRequestId);
+      const timer = setTimeout(() => {
+        bridgePending.delete(id);
+        reject(new Error("The request timed out. Please try again."));
+      }, 90000);
+      bridgePending.set(id, {resolve, reject, timer});
+      sendBridgeMessage({source:"custom-roleplay-page", id, method, args});
+    });
+  }
+
   const $ = id => document.getElementById(id);
   const FIELD_DEFS = [
     ["title","Scenario title"], ["level","Difficulty level"], ["learnerRole","Your role"],
@@ -132,66 +181,17 @@
     el.className = "status";
   }
 
-  // GitHub Pages cannot call google.script.run directly. A hidden Apps Script
-  // iframe provides the bridge while keeping API keys in Script Properties.
-  const APPS_SCRIPT_WEB_APP_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
-  let bridgeFrame = null;
-  let bridgeReady = false;
-  let bridgeQueue = [];
-  const bridgeRequests = new Map();
-
-  function getBridge() {
-    if (bridgeFrame) return;
-    if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.indexOf("https://script.google.com/macros/s/") !== 0) {
-      throw new Error("The Apps Script web app URL has not been added to the GitHub Pages configuration yet.");
-    }
-    bridgeFrame = document.createElement("iframe");
-    bridgeFrame.title = "Apps Script connection";
-    bridgeFrame.setAttribute("aria-hidden", "true");
-    bridgeFrame.style.cssText = "position:absolute;width:1px;height:1px;border:0;left:-10000px;top:-10000px";
-    bridgeFrame.src = APPS_SCRIPT_WEB_APP_URL + (APPS_SCRIPT_WEB_APP_URL.indexOf("?") === -1 ? "?" : "&") + "bridge=1";
-    document.body.appendChild(bridgeFrame);
-  }
-
-  window.addEventListener("message", event => {
-    if (!bridgeFrame || event.source !== bridgeFrame.contentWindow) return;
-    const message = event.data || {};
-    if (message.source !== "custom-roleplay-bridge") return;
-    if (message.type === "ready") {
-      bridgeReady = true;
-      const waiting = bridgeQueue.slice();
-      bridgeQueue = [];
-      waiting.forEach(item => bridgeFrame.contentWindow.postMessage(item, "*"));
-      return;
-    }
-    const pending = bridgeRequests.get(message.id);
-    if (!pending) return;
-    bridgeRequests.delete(message.id);
-    clearTimeout(pending.timeout);
-    if (message.success) pending.resolve(message.result);
-    else pending.reject(new Error(message.error || "The Apps Script request failed."));
-  });
-
-  function callBridge(method, args) {
-    return new Promise((resolve, reject) => {
-      try { getBridge(); } catch (error) { reject(error); return; }
-      const id = "req_" + Date.now() + "_" + Math.random().toString(36).slice(2);
-      const request = {source:"custom-roleplay-page", id:id, method:method, args:args};
-      const timeout = setTimeout(() => {
-        bridgeRequests.delete(id);
-        reject(new Error("The connection timed out. Please check that the Apps Script web app is deployed and accessible."));
-      }, 120000);
-      bridgeRequests.set(id, {resolve:resolve, reject:reject, timeout:timeout});
-      if (bridgeReady) bridgeFrame.contentWindow.postMessage(request, "*");
-      else bridgeQueue.push(request);
-    });
-  }
-
   function runServer(method, args, onSuccess, statusId) {
     const status = $(statusId || "status");
     status.textContent = "Gemini is working on your scenario…";
     status.className = "status";
-    callBridge(method, args).then(result => {
+    if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("PASTE_YOUR_")) {
+      status.textContent = "The Apps Script web-app URL still needs to be added to this page's configuration.";
+      status.className = "status error";
+      ["generateBtn","refineBtn","alternativeBtn"].forEach(id => { if ($(id)) $(id).disabled = false; });
+      return;
+    }
+    callAppsScript(method, args).then(result => {
       status.textContent = "";
       onSuccess(result);
     }).catch(error => {
