@@ -36,9 +36,9 @@
         });
       });
 
-    if (request.method === "generateScenario") runner.generateScenario.apply(runner, args);
-    else if (request.method === "refineScenario") runner.refineScenario.apply(runner, args);
-    else if (request.method === "generateAlternative") runner.generateAlternative.apply(runner, args);
+    if (request.method === "generateScenario") runner.generateScenario(args[0]);
+    else if (request.method === "refineScenario") runner.refineScenario(args[0], args[1], args[2], args[3]);
+    else if (request.method === "generateAlternative") runner.generateAlternative(args[0], args[1]);
   });
 
   sendToParent({type:"ready"});
