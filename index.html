@@ -44,7 +44,7 @@
     .unknown { background:#edf1f7; color:#475467; }
     .altBox { border:1px solid #b9c9e2; border-radius:11px; padding:17px; margin-top:16px; background:#f8faff; }
     .notice { font-size:13px; color:#6b4d12; background:#fff7e6; border-radius:8px; padding:10px 12px; margin:10px 0; }
-    @media(max-width:620px) { main{padding:16px 11px 35px}.panel{padding:17px}h1{font-size:23px}.actions button{flex:1 1 100%}.fieldTop{align-items:flex-start} }
+    .voice-card{border:1px solid var(--line);border-radius:13px;padding:17px;margin:14px 0;background:#fbfcff}.voice-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.voice-name{font-size:20px;font-weight:700}.voice-state{padding:6px 10px;border-radius:20px;background:#edf1f7;font-size:12px}.voice-state[data-state="listening"]{background:#e7f6ed;color:#17633e}.voice-state[data-state="speaking"]{background:#eaf1fc;color:#2457a6}.voice-state[data-state="processing"]{background:#fff4df;color:#805500}#liveTranscript{display:flex;flex-direction:column;gap:10px;max-height:390px;overflow:auto;padding:12px 0}.bubble{max-width:86%;padding:11px 14px;border-radius:12px;white-space:pre-wrap}.bubble.partner{background:#edf2fa;align-self:flex-start}.bubble.learner{background:#e9f5ed;align-self:flex-end}.bubble strong{display:block;font-size:11px;color:#52647c;margin-bottom:4px}.voice-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.report-score{font-size:36px;font-weight:700;color:var(--accent)}.criterion{border-top:1px solid var(--line);padding:13px 0}.criterion-head{display:flex;justify-content:space-between;gap:10px;font-weight:700}.bar{height:7px;background:#edf0f4;border-radius:8px;overflow:hidden;margin:8px 0}.bar span{display:block;height:100%;background:#4b78bb}.quote{border-left:3px solid #b9c9df;padding:4px 10px;margin:7px 0;color:#475467;font-size:13px}\n    @media(max-width:620px) { main{padding:16px 11px 35px}.panel{padding:17px}h1{font-size:23px}.actions button{flex:1 1 100%}.fieldTop{align-items:flex-start} }
   </style>
 </head>
 <body>
@@ -108,7 +108,16 @@
     <div class="meta">This version does not yet start the spoken role-play. Your confirmed scenario is shown here so you can review the final details.</div>
     <button class="secondary" onclick="backToEditor()">Back to scenario editor</button>
   </section>
-</main>
+<section class="panel hidden" id="roleplayPanel">
+<div class="eyebrow">Your scenario is confirmed</div><h1 id="rpTitle"></h1><p class="muted" id="rpMeta"></p>
+<div class="hint"><strong>Your role</strong><p id="rpLearner"></p><strong>Your conversation partner</strong><p id="rpPartner"></p></div>
+<h2>Situation</h2><p id="rpContext"></p><h2>Your objective</h2><p id="rpObjective"></p>
+<div class="actions"><button class="primary" id="startRoleplayBtn" onclick="startCustomRoleplay()">Start role-play</button><button class="secondary" onclick="returnToScenarioEditor()">Back to scenario</button></div>
+<div id="livePanel" class="hidden"><div class="voice-card"><div class="voice-head"><div><div class="voice-name" id="livePartnerName"></div><div class="muted" id="livePartnerRole"></div></div><span class="voice-state" id="voiceState">Ready</span></div><p id="voiceStatus" aria-live="polite">Ready</p></div>
+<div id="liveTranscript" aria-live="polite"></div><label for="learnerDraft"><strong>Your response</strong></label><textarea id="learnerDraft" disabled placeholder="Your recognised speech will appear here. You can correct it, or type a response."></textarea>
+<p class="muted">The microphone listens after your partner finishes. Your response is sent after five seconds of silence. If voice recognition is unavailable, type here and press Ctrl + Enter.</p>
+<div class="voice-actions"><button class="secondary" id="replayPartnerBtn" onclick="replayPartner()" disabled>Repeat partner</button><button class="primary" id="finishRoleplayBtn" onclick="finishCustomRoleplay()" disabled>Finish and get feedback</button></div></div>
+<div id="reportPanel" class="hidden"><div class="eyebrow">Your feedback</div><h1>Communication assessment</h1><div class="report-score" id="reportScore"></div><h2 id="reportLevel"></h2><p id="reportComment"></p><div id="reportCriteria"></div><h2>What went well</h2><ul id="reportStrengths"></ul><h2>What to work on next</h2><ul id="reportImprovements"></ul><p class="muted" id="reportLimit"></p><button class="secondary" onclick="returnToScenarioEditor()">Back to scenario editor</button></div></section>\n</main>
 
 <script>
   // Add the deployed Apps Script web-app URL here. It must end in /exec.
@@ -377,16 +386,47 @@
       return;
     }
     confirmedScenario = JSON.parse(JSON.stringify(currentScenario));
-    $("confirmedSummary").textContent = confirmedScenario.title + " — " + confirmedScenario.learnerRole + " speaking with " +
-      confirmedScenario.partnerName + ", " + confirmedScenario.partnerRole + ".";
-    $("confirmedPanel").classList.remove("hidden");
-    $("confirmedPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    $("reviewPanel").classList.add("hidden");
+    $("rpTitle").textContent=confirmedScenario.title;
+    $("rpMeta").textContent=confirmedScenario.level+" · "+confirmedScenario.duration;
+    $("rpLearner").textContent=confirmedScenario.learnerRole;
+    $("rpPartner").textContent=confirmedScenario.partnerName+" — "+confirmedScenario.partnerRole+". "+confirmedScenario.partnerPersonality;
+    $("rpContext").textContent=confirmedScenario.context+"\\n\\n"+confirmedScenario.challenge;
+    $("rpObjective").textContent=confirmedScenario.objective;
+    $("livePartnerName").textContent=confirmedScenario.partnerName;
+    $("livePartnerRole").textContent=confirmedScenario.partnerRole;
+    $("roleplayPanel").classList.remove("hidden");
+    $("roleplayPanel").scrollIntoView({behavior:"smooth",block:"start"});
   }
 
   function backToEditor() {
     $("confirmedPanel").classList.add("hidden");
     $("reviewPanel").scrollIntoView({behavior:"smooth",block:"start"});
   }
-</script>
+
+let rpTranscript=[],rpRecognition=null,rpListening=false,rpWaiting=false,rpLastPartnerText="",rpSilenceTimer=null,rpRestartTimer=null,rpFinalText="";
+const RPRecognition=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+function rpStatus(msg,state){$("voiceStatus").textContent=msg;$("voiceState").textContent=state||"Ready";$("voiceState").dataset.state=state||"ready";}
+function addRpMessage(role,msg){const b=document.createElement("div");b.className="bubble "+(role==="user"?"learner":"partner");const w=document.createElement("strong");w.textContent=role==="user"?"YOU":confirmedScenario.partnerName.toUpperCase();const t=document.createElement("div");t.textContent=msg;b.append(w,t);$("liveTranscript").append(b);$("liveTranscript").scrollTop=$("liveTranscript").scrollHeight;}
+function stopRpListening(){rpListening=false;clearTimeout(rpSilenceTimer);clearTimeout(rpRestartTimer);if(rpRecognition){try{rpRecognition.onend=null;rpRecognition.stop();}catch(e){}rpRecognition=null;}}
+function listenForLearner(){
+ if(!RPRecognition){$("learnerDraft").disabled=false;rpStatus("Voice recognition is unavailable. Type your response and press Ctrl + Enter.","Ready");$("learnerDraft").focus();return;}
+ stopRpListening();rpListening=true;rpFinalText="";$("learnerDraft").value="";$("learnerDraft").disabled=false;
+ rpRecognition=new RPRecognition();rpRecognition.lang="en-IN";rpRecognition.continuous=true;rpRecognition.interimResults=true;
+ rpRecognition.onstart=()=>rpStatus("Listening — response sends after five seconds of silence.","listening");
+ rpRecognition.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){let t=e.results[i][0].transcript;if(e.results[i].isFinal)rpFinalText+=t+" ";else interim+=t;}let words=(rpFinalText+interim).trim();if(words){$("learnerDraft").value=words;clearTimeout(rpSilenceTimer);rpSilenceTimer=setTimeout(()=>{if(rpListening&&!rpWaiting&&$("learnerDraft").value.trim())sendLearnerResponse();},5000);}};
+ rpRecognition.onerror=e=>rpStatus("Microphone issue ("+e.error+"). You can type your response instead.","Needs attention");
+ rpRecognition.onend=()=>{if(rpListening&&!rpWaiting)rpRestartTimer=setTimeout(listenRestart,350);};
+ try{rpRecognition.start();}catch(e){rpStatus("Could not start the microphone. Type your response instead.","Needs attention");}
+}
+function listenRestart(){if(!rpListening||rpWaiting||!RPRecognition)return;try{rpRecognition=new RPRecognition();rpRecognition.lang="en-IN";rpRecognition.continuous=true;rpRecognition.interimResults=true;rpRecognition.onstart=()=>rpStatus("Listening…","listening");rpRecognition.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){let t=e.results[i][0].transcript;if(e.results[i].isFinal)rpFinalText+=t+" ";else interim+=t;}let words=(rpFinalText+interim).trim();if(words){$("learnerDraft").value=words;clearTimeout(rpSilenceTimer);rpSilenceTimer=setTimeout(()=>{if(rpListening&&!rpWaiting&&$("learnerDraft").value.trim())sendLearnerResponse();},5000);}};rpRecognition.onerror=()=>{};rpRecognition.onend=()=>{if(rpListening&&!rpWaiting)rpRestartTimer=setTimeout(listenRestart,350);};rpRecognition.start();}catch(e){rpStatus("Microphone paused. Type your response if needed.","Needs attention");}}
+function speakPartner(msg){rpLastPartnerText=msg;$("replayPartnerBtn").disabled=false;if(!("speechSynthesis"in window)){rpStatus("Reply displayed. Speech playback is unavailable.","Ready");listenForLearner();return;}stopRpListening();speechSynthesis.cancel();rpStatus(confirmedScenario.partnerName+" is speaking…","speaking");const u=new SpeechSynthesisUtterance(msg);u.lang="en-GB";u.rate=1;const v=speechSynthesis.getVoices().find(x=>/^en-GB/i.test(x.lang));if(v)u.voice=v;u.onend=()=>{if(!rpWaiting)listenForLearner();};u.onerror=()=>{if(!rpWaiting)listenForLearner();};speechSynthesis.speak(u);}
+function startCustomRoleplay(){$("startRoleplayBtn").disabled=true;$("livePanel").classList.remove("hidden");$("learnerDraft").disabled=false;$("finishRoleplayBtn").disabled=false;rpTranscript=[{role:"assistant",content:confirmedScenario.opening}];addRpMessage("assistant",confirmedScenario.opening);speakPartner(confirmedScenario.opening);}
+async function sendLearnerResponse(){let msg=$("learnerDraft").value.trim();if(!msg||rpWaiting)return;stopRpListening();if("speechSynthesis"in window)speechSynthesis.cancel();rpWaiting=true;$("learnerDraft").disabled=true;$("replayPartnerBtn").disabled=true;rpStatus("Your partner is considering their response…","processing");let history=rpTranscript.map(t=>({role:t.role,content:t.content}));rpTranscript.push({role:"user",content:msg});addRpMessage("user",msg);$("learnerDraft").value="";try{let result=await callAppsScript("sendToPartner",[confirmedScenario,history,msg]);if(!result||!result.reply)throw new Error("No reply was received.");rpTranscript.push({role:"assistant",content:result.reply});addRpMessage("assistant",result.reply);rpWaiting=false;speakPartner(result.reply);}catch(e){rpWaiting=false;$("learnerDraft").disabled=false;rpStatus(e.message||String(e),"Needs attention");}}
+function replayPartner(){if(rpLastPartnerText&&!rpWaiting)speakPartner(rpLastPartnerText);}
+async function finishCustomRoleplay(){if(rpWaiting)return;if(rpTranscript.filter(t=>t.role==="user").length<2){rpStatus("Please complete at least two exchanges before requesting feedback.","Needs attention");return;}stopRpListening();if("speechSynthesis"in window)speechSynthesis.cancel();$("finishRoleplayBtn").disabled=true;$("learnerDraft").disabled=true;$("replayPartnerBtn").disabled=true;rpStatus("Assessing your conversation…","processing");try{let r=await callAppsScript("assessConversation",[confirmedScenario,rpTranscript]);$("livePanel").classList.add("hidden");$("reportPanel").classList.remove("hidden");$("reportScore").textContent=r.overallScore+" / 100";$("reportLevel").textContent=r.level;$("reportComment").textContent=r.overallComment;$("reportLimit").textContent=r.transcriptLimitation;$("reportCriteria").innerHTML="";(r.criteria||[]).forEach(x=>{let d=document.createElement("div");d.className="criterion";let h=document.createElement("div");h.className="criterion-head";let n=document.createElement("span");n.textContent=x.name+" ("+x.weight+"%)";let s=document.createElement("span");s.textContent=x.score+"/100";h.append(n,s);let bar=document.createElement("div");bar.className="bar";let fill=document.createElement("span");fill.style.width=x.score+"%";bar.append(fill);let p=document.createElement("p");p.textContent=x.rationale;d.append(h,bar,p);(x.evidence||[]).forEach(q=>{let e=document.createElement("div");e.className="quote";e.textContent="“"+q+"”";d.append(e);});$("reportCriteria").append(d);});[["reportStrengths",r.strengths],["reportImprovements",r.improvements]].forEach(([id,items])=>{let ul=$(id);ul.innerHTML="";(items||[]).forEach(x=>{let li=document.createElement("li");li.textContent=x;ul.append(li);});});$("reportPanel").scrollIntoView({behavior:"smooth",block:"start"});}catch(e){$("finishRoleplayBtn").disabled=false;$("learnerDraft").disabled=false;rpStatus("Assessment failed: "+(e.message||e),"Needs attention");if(RPRecognition)listenForLearner();}}
+function returnToScenarioEditor(){stopRpListening();if("speechSynthesis"in window)speechSynthesis.cancel();$("roleplayPanel").classList.add("hidden");$("reportPanel").classList.add("hidden");$("livePanel").classList.add("hidden");$("startRoleplayBtn").disabled=false;$("reviewPanel").classList.remove("hidden");$("reviewPanel").scrollIntoView({behavior:"smooth",block:"start"});}
+$("learnerDraft").addEventListener("keydown",e=>{if(e.ctrlKey&&e.key==="Enter"&&!rpWaiting&&$("learnerDraft").value.trim()){e.preventDefault();sendLearnerResponse();}});
+\n</script>
 </body>
 </html>
