@@ -128,7 +128,11 @@
     if (event.source !== bridgeFrame.contentWindow) return;
     const data = event.data || {};
     if (data.source !== "custom-roleplay-bridge") return;
-    if (data.type === "ready") { bridgeReady = true; return; }
+    if (data.type === "ready") {
+      bridgeReady = true;
+      bridgeFrame.contentWindow.postMessage({source:"custom-roleplay-page", type:"ready-ack"}, "*");
+      return;
+    }
     if (!data.id) return;
     const pending = bridgePending.get(data.id);
     if (!pending) return;
