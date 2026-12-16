@@ -125,18 +125,16 @@
   }
 
   window.addEventListener("message", event => {
-    if (event.origin !== BRIDGE_ORIGIN) return;
+    if (event.source !== bridgeFrame.contentWindow) return;
     const data = event.data || {};
-    if (data.type === "CUSTOM_ROLEPLAY_BRIDGE_READY") {
-      bridgeReady = true;
-      return;
-    }
-    if (data.type !== "CUSTOM_ROLEPLAY_RESPONSE" || !data.id) return;
+    if (data.source !== "custom-roleplay-bridge") return;
+    if (data.type === "ready") { bridgeReady = true; return; }
+    if (!data.id) return;
     const pending = bridgePending.get(data.id);
     if (!pending) return;
     clearTimeout(pending.timer);
     bridgePending.delete(data.id);
-    if (data.ok) pending.resolve(data.result);
+    if (data.success) pending.resolve(data.result);
     else pending.reject(new Error(data.error || "The Apps Script request failed."));
   });
 
@@ -156,7 +154,7 @@
         reject(new Error("The request timed out. Please try again."));
       }, 90000);
       bridgePending.set(id, {resolve, reject, timer});
-      sendBridgeMessage({type:"CUSTOM_ROLEPLAY_REQUEST", id, method, args});
+      sendBridgeMessage({source:"custom-roleplay-page", id, method, args});
     });
   }
 
