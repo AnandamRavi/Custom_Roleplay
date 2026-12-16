@@ -50,7 +50,9 @@
 
     if (request.method === "generateScenario") runner.generateScenario(args[0]);
     else if (request.method === "refineScenario") runner.refineScenario(args[0], args[1], args[2], args[3]);
-    else if (request.method === "generateAlternative") runner.generateAlternative(args[0], args[1]);\n    else if (request.method === "sendToPartner") runner.sendToPartner(args[0], args[1], args[2]);\n    else if (request.method === "assessConversation") runner.assessConversation(args[0], args[1]);
+    else if (request.method === "generateAlternative") runner.generateAlternative(args[0], args[1]);
+    else if (request.method === "sendToPartner") runner.sendToPartner(args[0], args[1], args[2]);
+    else if (request.method === "assessConversation") runner.assessConversation(args[0], args[1]);
   });
 
   function announceReady() { sendToPage({type:"ready"}); }
