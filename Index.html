@@ -116,21 +116,43 @@
   const BRIDGE_ORIGIN = "https://anandamravi.github.io";
   const bridgeFrame = document.getElementById("appsScriptBridge");
   let bridgeReady = false;
+  let bridgeTargetWindow = null;
   let bridgeRequestId = 0;
   const bridgePending = new Map();
 
+  // Apps Script adds a sandboxed child frame inside its web-app iframe.
+  // Find that inner frame so messages reach the page where google.script.run exists.
+  function isInsideBridgeFrame(targetWindow) {
+    if (!bridgeFrame || !bridgeFrame.contentWindow || !targetWindow) return false;
+    const visited = new Set();
+    function inspect(frameWindow) {
+      if (!frameWindow || visited.has(frameWindow)) return false;
+      visited.add(frameWindow);
+      let count = 0;
+      try { count = frameWindow.frames.length; } catch (e) { return false; }
+      for (let i = 0; i < count; i++) {
+        let child;
+        try { child = frameWindow.frames[i]; } catch (e) { continue; }
+        if (child === targetWindow || inspect(child)) return true;
+      }
+      return false;
+    }
+    return inspect(bridgeFrame.contentWindow);
+  }
+
   function sendBridgeMessage(message) {
-    if (!bridgeFrame || !bridgeFrame.contentWindow) throw new Error("The Apps Script connection is not ready.");
-    bridgeFrame.contentWindow.postMessage(message, "*");
+    if (!bridgeTargetWindow) throw new Error("The Apps Script connection is not ready.");
+    bridgeTargetWindow.postMessage(message, "*");
   }
 
   window.addEventListener("message", event => {
-    if (event.source !== bridgeFrame.contentWindow) return;
+    if (!isInsideBridgeFrame(event.source)) return;
     const data = event.data || {};
     if (data.source !== "custom-roleplay-bridge") return;
     if (data.type === "ready") {
+      bridgeTargetWindow = event.source;
       bridgeReady = true;
-      bridgeFrame.contentWindow.postMessage({source:"custom-roleplay-page", type:"ready-ack"}, "*");
+      bridgeTargetWindow.postMessage({source:"custom-roleplay-page", type:"ready-ack"}, "*");
       return;
     }
     if (!data.id) return;
