@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html>
+<head>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { color-scheme:light; --ink:#202938; --muted:#667085; --line:#e1e6ee; --accent:#2457a6; --soft:#f3f6fb; --green:#18794e; --amber:#8a5b00; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f4f6f9; color:var(--ink); font:16px/1.55 Arial,sans-serif; }
+    main { max-width:960px; margin:0 auto; padding:28px 18px 55px; }
+    .panel { background:#fff; border:1px solid var(--line); border-radius:15px; padding:23px; margin-bottom:17px; box-shadow:0 2px 9px rgba(16,24,40,.04); }
+    .eyebrow { color:var(--accent); font-size:12px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; }
+    h1 { font-size:27px; line-height:1.2; margin:5px 0 10px; }
+    h2 { font-size:18px; margin:19px 0 6px; }
+    p { margin:7px 0 12px; }
+    .muted,.meta { color:var(--muted); }
+    .meta { font-size:13px; margin-top:12px; }
+    textarea { width:100%; min-height:110px; resize:vertical; border:1px solid #cbd3df; border-radius:9px; padding:12px; font:15px/1.5 Arial,sans-serif; margin:7px 0 11px; color:var(--ink); }
+    button { border:0; border-radius:9px; padding:11px 15px; font-size:14px; font-weight:700; cursor:pointer; }
+    button:disabled { opacity:.5; cursor:wait; }
+    .primary { background:var(--accent); color:#fff; }
+    .secondary { background:#edf1f7; color:#243247; }
+    .small { padding:7px 10px; font-size:12px; }
+    .actions { display:flex; gap:9px; flex-wrap:wrap; align-items:center; }
+    .status { min-height:23px; color:var(--muted); font-size:14px; margin-top:10px; }
+    .error { color:#a32929; }
+    .hint { background:var(--soft); border-radius:10px; padding:13px 15px; margin:13px 0; }
+    .hidden { display:none !important; }
+    .scenarioHead { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; flex-wrap:wrap; }
+    .field { border:1px solid var(--line); border-radius:11px; padding:13px 14px; margin:11px 0; background:#fff; }
+    .fieldTop { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:5px; }
+    .fieldTop label { font-weight:700; font-size:14px; }
+    .field textarea { margin:4px 0 0; min-height:76px; background:#fcfdff; }
+    .lock { background:#edf1f7; color:#344054; white-space:nowrap; }
+    .lock.locked { background:#fff1d6; color:#704900; }
+    .lockStatus { font-size:11px; color:var(--muted); margin-left:4px; }
+    .openingBox { border-left:4px solid var(--accent); padding:13px 15px; background:#f7f9fc; border-radius:7px; }
+    .tag { display:inline-block; font-size:12px; padding:3px 8px; border-radius:20px; background:#eef2f7; margin:3px 5px 3px 0; }
+    .legend { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 15px; }
+    .legend span { font-size:12px; padding:5px 9px; border-radius:7px; }
+    .known { background:#eaf5ef; color:#17633e; }
+    .assumed { background:#fff4df; color:#805500; }
+    .unknown { background:#edf1f7; color:#475467; }
+    .altBox { border:1px solid #b9c9e2; border-radius:11px; padding:17px; margin-top:16px; background:#f8faff; }
+    .notice { font-size:13px; color:#6b4d12; background:#fff7e6; border-radius:8px; padding:10px 12px; margin:10px 0; }
+    @media(max-width:620px) { main{padding:16px 11px 35px}.panel{padding:17px}h1{font-size:23px}.actions button{flex:1 1 100%}.fieldTop{align-items:flex-start} }
+  </style>
+</head>
+<body>
+<main>
+  <section class="panel">
+    <div class="eyebrow">Workplace communication practice</div>
+    <h1>Workplace Role-play Designer</h1>
+    <p class="muted">Create and configure realistic workplace conversations for communication practice. Describe the situation, define the participants and decide what the learner should practise. You can review, edit and refine every part of the scenario before confirming it.</p>
+    <div class="hint">
+      <strong>For example</strong>
+      <p>“I'm working on a project for a UK client. We've discovered a technical issue that could delay delivery, and I need to explain the situation and discuss options with the client.”</p>
+    </div>
+    <label for="description"><strong>What scenario would you like to create?</strong></label>
+    <textarea id="description" maxlength="2500" placeholder="Describe the workplace conversation you want the learner to practise…"></textarea>
+    <div class="actions"><button class="primary" id="generateBtn" onclick="generate()">Generate my scenario</button></div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </section>
+
+  <section class="panel hidden" id="reviewPanel">
+    <div class="scenarioHead">
+      <div>
+        <div class="eyebrow">Review and customise</div>
+        <h1>Your proposed scenario</h1>
+        <p class="muted">Edit any section directly. Lock sections you want Gemini to leave untouched when refining.</p>
+      </div>
+      <div class="actions">
+        <button class="secondary small" onclick="setAllLocks(true)">Lock all</button>
+        <button class="secondary small" onclick="setAllLocks(false)">Unlock all</button>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="known">Known facts — supplied or confirmed by you</span>
+      <span class="assumed">Assumptions — Gemini's suggestions for you to review</span>
+      <span class="unknown">Unknowns — details not yet established</span>
+    </div>
+    <div id="editor"></div>
+
+    <div class="hint">
+      <strong>Refine with Gemini</strong>
+      <p class="muted">Tell Gemini what you want improved. It will work on unlocked sections only. Your locked sections will be preserved exactly, including your manual edits.</p>
+      <label for="refinement"><strong>What would you like Gemini to change?</strong></label>
+      <textarea id="refinement" maxlength="1200" style="min-height:78px" placeholder="For example: make the database issue more specific, but keep the client and the opening exactly as they are."></textarea>
+      <button class="primary" id="refineBtn" onclick="refineScenario()">Refine unlocked sections</button>
+      <div class="status" id="refineStatus" aria-live="polite"></div>
+    </div>
+
+    <div class="actions" style="margin-top:16px">
+      <button class="secondary" id="alternativeBtn" onclick="makeAlternative()">Generate another version</button>
+      <button class="primary" onclick="confirmScenario()">Confirm scenario</button>
+    </div>
+    <div id="alternative" class="altBox hidden"></div>
+    <div class="meta" id="provider"></div>
+  </section>
+
+  <section class="panel hidden" id="confirmedPanel">
+    <div class="eyebrow">Scenario confirmed</div>
+    <h1>You're ready for the role-play</h1>
+    <p>Your confirmed version is now the working scenario. The next development stage will connect this to the voice-activated conversation and assessment.</p>
+    <div class="hint" id="confirmedSummary"></div>
+    <div class="meta">This version does not yet start the spoken role-play. Your confirmed scenario is shown here so you can review the final details.</div>
+    <button class="secondary" onclick="backToEditor()">Back to scenario editor</button>
+  </section>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const FIELD_DEFS = [
+    ["title","Scenario title"], ["level","Difficulty level"], ["learnerRole","Your role"],
+    ["partnerName","Conversation partner's name"], ["partnerRole","Conversation partner's role"],
+    ["partnerPersonality","Conversation partner's personality"],
+    ["context","Background / situation"], ["challenge","The problem or challenge"],
+    ["knownFacts","What you know — known facts"], ["assumptions","Assumptions suggested by Gemini"],
+    ["unknowns","What is not yet known"], ["objective","Your communication objective"],
+    ["opening","Suggested opening statement"]
+  ];
+  let originalDescription = "";
+  let currentScenario = null;
+  let alternativeScenario = null;
+  let confirmedScenario = null;
+  let locks = {};
+
+  function setBusy(busy, message, target) {
+    ["generateBtn","refineBtn","alternativeBtn"].forEach(id => { if ($(id)) $(id).disabled = busy; });
+    const el = $(target || "status");
+    el.textContent = message || "";
+    el.className = "status";
+  }
+
+  // GitHub Pages cannot call google.script.run directly. A hidden Apps Script
+  // iframe provides the bridge while keeping API keys in Script Properties.
+  const APPS_SCRIPT_WEB_APP_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
+  let bridgeFrame = null;
+  let bridgeReady = false;
+  let bridgeQueue = [];
+  const bridgeRequests = new Map();
+
+  function getBridge() {
+    if (bridgeFrame) return;
+    if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.indexOf("https://script.google.com/macros/s/") !== 0) {
+      throw new Error("The Apps Script web app URL has not been added to the GitHub Pages configuration yet.");
+    }
+    bridgeFrame = document.createElement("iframe");
+    bridgeFrame.title = "Apps Script connection";
+    bridgeFrame.setAttribute("aria-hidden", "true");
+    bridgeFrame.style.cssText = "position:absolute;width:1px;height:1px;border:0;left:-10000px;top:-10000px";
+    bridgeFrame.src = APPS_SCRIPT_WEB_APP_URL + (APPS_SCRIPT_WEB_APP_URL.indexOf("?") === -1 ? "?" : "&") + "bridge=1";
+    document.body.appendChild(bridgeFrame);
+  }
+
+  window.addEventListener("message", event => {
+    if (!bridgeFrame || event.source !== bridgeFrame.contentWindow) return;
+    const message = event.data || {};
+    if (message.source !== "custom-roleplay-bridge") return;
+    if (message.type === "ready") {
+      bridgeReady = true;
+      const waiting = bridgeQueue.slice();
+      bridgeQueue = [];
+      waiting.forEach(item => bridgeFrame.contentWindow.postMessage(item, "*"));
+      return;
+    }
+    const pending = bridgeRequests.get(message.id);
+    if (!pending) return;
+    bridgeRequests.delete(message.id);
+    clearTimeout(pending.timeout);
+    if (message.success) pending.resolve(message.result);
+    else pending.reject(new Error(message.error || "The Apps Script request failed."));
+  });
+
+  function callBridge(method, args) {
+    return new Promise((resolve, reject) => {
+      try { getBridge(); } catch (error) { reject(error); return; }
+      const id = "req_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+      const request = {source:"custom-roleplay-page", id:id, method:method, args:args};
+      const timeout = setTimeout(() => {
+        bridgeRequests.delete(id);
+        reject(new Error("The connection timed out. Please check that the Apps Script web app is deployed and accessible."));
+      }, 120000);
+      bridgeRequests.set(id, {resolve:resolve, reject:reject, timeout:timeout});
+      if (bridgeReady) bridgeFrame.contentWindow.postMessage(request, "*");
+      else bridgeQueue.push(request);
+    });
+  }
+
+  function runServer(method, args, onSuccess, statusId) {
+    const status = $(statusId || "status");
+    status.textContent = "Gemini is working on your scenario…";
+    status.className = "status";
+    callBridge(method, args).then(result => {
+      status.textContent = "";
+      onSuccess(result);
+    }).catch(error => {
+      status.textContent = error && error.message ? error.message : String(error);
+      status.className = "status error";
+      ["generateBtn","refineBtn","alternativeBtn"].forEach(id => { if ($(id)) $(id).disabled = false; });
+    });
+  }
+
+  function generate() {
+    originalDescription = $("description").value.trim();
+    if (originalDescription.length < 12) {
+      $("status").textContent = "Please describe the situation in a little more detail.";
+      $("status").className = "status error";
+      return;
+    }
+    $("generateBtn").disabled = true;
+    runServer("generateScenario", [originalDescription], scenario => {
+      currentScenario = scenario;
+      locks = {};
+      FIELD_DEFS.forEach(([key]) => locks[key] = false);
+      renderEditor();
+      $("reviewPanel").classList.remove("hidden");
+      $("confirmedPanel").classList.add("hidden");
+      $("alternative").classList.add("hidden");
+      $("generateBtn").disabled = false;
+      $("status").textContent = "Scenario created. Review and edit it below.";
+      $("reviewPanel").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  }
+
+  function renderEditor() {
+    const host = $("editor");
+    host.innerHTML = "";
+    FIELD_DEFS.forEach(([key,label]) => {
+      const wrap = document.createElement("div");
+      wrap.className = "field";
+      const top = document.createElement("div");
+      top.className = "fieldTop";
+      const lab = document.createElement("label");
+      lab.textContent = label;
+      lab.htmlFor = "field_" + key;
+      const lockBtn = document.createElement("button");
+      lockBtn.type = "button";
+      lockBtn.className = "lock small" + (locks[key] ? " locked" : "");
+      lockBtn.textContent = locks[key] ? "🔒 Locked" : "🔓 Unlocked";
+      lockBtn.setAttribute("aria-pressed", locks[key] ? "true" : "false");
+      lockBtn.onclick = () => {
+        syncEditorToScenario();
+        locks[key] = !locks[key];
+        renderEditor();
+      };
+      top.append(lab, lockBtn);
+      const area = document.createElement("textarea");
+      area.id = "field_" + key;
+      area.value = currentScenario[key] || "";
+      area.addEventListener("input", () => { currentScenario[key] = area.value; });
+      if (key === "knownFacts" || key === "assumptions" || key === "unknowns" || key === "context" || key === "challenge") area.style.minHeight = "100px";
+      wrap.append(top, area);
+      host.appendChild(wrap);
+    });
+    $("provider").textContent = currentScenario.provider ? "Generated using " + currentScenario.provider + " (" + currentScenario.model + ")." : "";
+  }
+
+  function syncEditorToScenario() {
+    if (!currentScenario) return;
+    FIELD_DEFS.forEach(([key]) => {
+      const area = $("field_" + key);
+      if (area) currentScenario[key] = area.value;
+    });
+  }
+
+  function setAllLocks(value) {
+    syncEditorToScenario();
+    FIELD_DEFS.forEach(([key]) => locks[key] = value);
+    renderEditor();
+  }
+
+  function refineScenario() {
+    syncEditorToScenario();
+    const instruction = $("refinement").value.trim();
+    if (!instruction) {
+      $("refineStatus").textContent = "Please describe what you would like Gemini to improve.";
+      $("refineStatus").className = "status error";
+      return;
+    }
+    $("refineBtn").disabled = true;
+    const lockedFields = FIELD_DEFS.filter(([key]) => locks[key]).map(([key]) => key);
+    const snapshot = JSON.parse(JSON.stringify(currentScenario));
+    runServer("refineScenario", [originalDescription, snapshot, lockedFields, instruction], refined => {
+      currentScenario = refined;
+      renderEditor();
+      $("refinement").value = "";
+      $("refineBtn").disabled = false;
+      $("refineStatus").textContent = refined.refinementNote || "Unlocked sections refined. Locked sections were preserved.";
+      $("refineStatus").className = "status";
+    }, "refineStatus");
+  }
+
+  function makeAlternative() {
+    syncEditorToScenario();
+    $("alternativeBtn").disabled = true;
+    const snapshot = JSON.parse(JSON.stringify(currentScenario));
+    runServer("generateAlternative", [originalDescription, snapshot], alternative => {
+      alternativeScenario = alternative;
+      renderAlternative();
+      $("alternativeBtn").disabled = false;
+    });
+  }
+
+  function renderAlternative() {
+    const box = $("alternative");
+    box.innerHTML = "";
+    box.classList.remove("hidden");
+    const heading = document.createElement("h2");
+    heading.textContent = "Alternative version";
+    const note = document.createElement("p");
+    note.className = "muted";
+    note.textContent = "This is a separate draft based on your original description. Your current edited version has not been changed.";
+    const title = document.createElement("h3");
+    title.textContent = alternativeScenario.title;
+    const summary = document.createElement("p");
+    summary.textContent = alternativeScenario.context;
+    const challenge = document.createElement("p");
+    challenge.textContent = "Challenge: " + alternativeScenario.challenge;
+    const objective = document.createElement("p");
+    objective.textContent = "Objective: " + alternativeScenario.objective;
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const use = document.createElement("button");
+    use.className = "primary";
+    use.textContent = "Use this alternative";
+    use.onclick = () => {
+      if (!confirm("Replace the current editor version with this alternative? Your current manual edits will be replaced in the editor. This cannot be undone here.")) return;
+      currentScenario = alternativeScenario;
+      alternativeScenario = null;
+      FIELD_DEFS.forEach(([key]) => locks[key] = false);
+      renderEditor();
+      box.classList.add("hidden");
+      $("refineStatus").textContent = "Alternative selected. You can now edit it or lock sections.";
+    };
+    const keep = document.createElement("button");
+    keep.className = "secondary";
+    keep.textContent = "Keep my current version";
+    keep.onclick = () => box.classList.add("hidden");
+    actions.append(use, keep);
+    box.append(heading,note,title,summary,challenge,objective,actions);
+    box.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+
+  function confirmScenario() {
+    syncEditorToScenario();
+    const missing = FIELD_DEFS.filter(([key]) => !String(currentScenario[key] || "").trim());
+    if (missing.length) {
+      $("refineStatus").textContent = "Please complete these sections before confirming: " + missing.map(x => x[1]).join(", ");
+      $("refineStatus").className = "status error";
+      return;
+    }
+    confirmedScenario = JSON.parse(JSON.stringify(currentScenario));
+    $("confirmedSummary").textContent = confirmedScenario.title + " — " + confirmedScenario.learnerRole + " speaking with " +
+      confirmedScenario.partnerName + ", " + confirmedScenario.partnerRole + ".";
+    $("confirmedPanel").classList.remove("hidden");
+    $("confirmedPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
+  function backToEditor() {
+    $("confirmedPanel").classList.add("hidden");
+    $("reviewPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+</script>
+</body>
+</html>
