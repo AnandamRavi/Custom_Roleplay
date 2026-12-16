@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head><base target="_top"></head>
+<body>
+<script>
+  // Only accept messages from the published GitHub Pages site.
+  // The repository's GitHub Pages origin is stable even if the page path changes.
+  const ALLOWED_PARENT_ORIGIN = "https://anandamravi.github.io";
+  const TRUSTED_METHODS = ["generateScenario", "refineScenario", "generateAlternative"];
+
+  function sendToParent(message) {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage(Object.assign({source:"custom-roleplay-bridge"}, message), ALLOWED_PARENT_ORIGIN);
+    }
+  }
+
+  window.addEventListener("message", function(event) {
+    if (event.origin !== ALLOWED_PARENT_ORIGIN || event.source !== window.parent) return;
+    const request = event.data || {};
+    if (request.source !== "custom-roleplay-page" || !request.id) return;
+    if (TRUSTED_METHODS.indexOf(request.method) === -1) {
+      sendToParent({id:request.id, success:false, error:"That operation is not available."});
+      return;
+    }
+
+    const args = Array.isArray(request.args) ? request.args : [];
+    const runner = google.script.run
+      .withSuccessHandler(function(result) {
+        sendToParent({id:request.id, success:true, result:result});
+      })
+      .withFailureHandler(function(error) {
+        sendToParent({
+          id:request.id,
+          success:false,
+          error:error && error.message ? error.message : String(error)
+        });
+      });
+
+    if (request.method === "generateScenario") runner.generateScenario.apply(runner, args);
+    else if (request.method === "refineScenario") runner.refineScenario.apply(runner, args);
+    else if (request.method === "generateAlternative") runner.generateAlternative.apply(runner, args);
+  });
+
+  sendToParent({type:"ready"});
+</script>
+</body>
+</html>
