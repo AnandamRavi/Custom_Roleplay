@@ -23,7 +23,18 @@ const EDITABLE_FIELDS = [
   "unknowns", "objective", "opening"
 ];
 
-function doGet() {
+/**
+ * Serves either the original Apps Script interface or the cross-origin bridge
+ * used by the GitHub Pages frontend.
+ */
+function doGet(e) {
+  if (e && e.parameter && e.parameter.bridge === "1") {
+    return HtmlService.createHtmlOutputFromFile("Bridge")
+      .setTitle(APP_TITLE + " connection")
+      .addMetaTag("viewport", "width=device-width, initial-scale=1")
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
+
   return HtmlService.createHtmlOutputFromFile("Index")
     .setTitle(APP_TITLE)
     .addMetaTag("viewport", "width=device-width, initial-scale=1");
