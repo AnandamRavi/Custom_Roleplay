@@ -351,17 +351,36 @@ function assessConversation(scenario, transcript) {
   }).filter(function(t) { return t.content; });
   const learnerTurns = clean.filter(function(t) { return t.role === "learner"; });
   if (learnerTurns.length < 2) throw new Error("Please complete at least two exchanges before requesting feedback.");
+
   const prompt = [
-    "Assess the learner's workplace communication in the role-play transcript. Assess communication, not specialist subject knowledge.",
-    "Use the scenario objective and context to judge relevance and effectiveness.",
-    "Do not assess accent, pronunciation, voice quality, grammar perfection or speech-recognition fluency.",
-    "Reward respectful confidence, clear structure, concise explanations, thoughtful clarification, responsible uncertainty, and ownership of next steps.",
-    "Penalise invented facts, unsupported assurances, bluffing, evasiveness, unnecessary verbosity and failure to engage with the partner's concerns.",
-    "Do not infer that a learner said something absent from the transcript. Evidence quotes must be exact short excerpts from learner turns only. If evidence is unavailable, use an empty array.",
+    "Assess the learner's workplace communication in this role-play. Assess communication effectiveness against the scenario objective, not specialist subject knowledge.",
+    "IMPORTANT LIMITATION: You have a transcript, not the original audio. Speech recognition may insert, omit, duplicate or substitute words. You cannot know whether disfluency, repetition, odd wording or a strange phrase was actually spoken.",
+    "TRANSCRIPTION FAIRNESS RULES:",
+    "- Never penalise a learner for a phrase that may plausibly be a speech-recognition substitution, duplicated word, false start, missing word or garbled fragment.",
+    "- Do not use suspicious or nonsensical transcript wording as negative evidence. Treat it as uncertain and exclude it from scoring.",
+    "- Do not quote a fragment as evidence of poor communication unless its meaning is clear and the wording is sufficiently reliable.",
+    "- If a turn is materially unclear because of likely transcription noise, state that the transcript limits assessment; do not assume the learner communicated badly.",
+    "- Assess the substance and communicative intent of the learner's reliable turns. Do not assess accent, pronunciation, voice quality, grammar perfection or speech-recognition fluency.",
+    "SCORING PRINCIPLES:",
+    "- Use the full 0–100 range sensibly. A capable learner who achieves the scenario objective with some ordinary hesitation or imperfect phrasing will usually fall in the 70–85 range, not the 40–60 range.",
+    "- Scores below 60 require clear, repeated evidence of a significant weakness that materially affects communication. Do not use low scores merely because the transcript looks untidy.",
+    "- A score around 70 indicates generally effective performance with noticeable opportunities to improve. Around 80 indicates strong, effective performance with relatively minor gaps. 90+ is reserved for consistently excellent, purposeful communication.",
+    "- Do not inflate scores automatically. Base every score on reliable evidence and the actual demands of this scenario.",
+    "- Do not penalise the same instance or underlying weakness under multiple criteria. Choose the criterion it most directly affects; only apply a second deduction if there is distinct evidence of a separate impact.",
+    "CRITERIA — keep these distinct:",
+    "1. Clarity (25): Whether the learner's intended meaning, questions and explanations are understandable to the partner. Judge meaning, not grammatical polish or transcript cleanliness.",
+    "2. Structure (25): Whether the learner sequences the discussion, questions, explanations and next steps in a useful, logical order. Do not deduct here merely for filler or repeated words.",
+    "3. Clarity and economy (35): Whether the learner gets to the point without genuinely unnecessary repetition or excessive detail. Ignore repetition that may be a transcription artefact. Do not re-penalise a clarity issue already counted under criterion 1 unless there is separate evidence of avoidable verbosity.",
+    "4. Verbal coherence (10): Whether ideas connect logically and responses remain relevant across turns. Do not confuse a garbled transcript phrase with incoherent thinking.",
+    "5. Client interaction and ownership (5): Whether the learner listens, responds to the partner's concerns, clarifies collaboratively, handles uncertainty responsibly and agrees appropriate actions. Give credit for constructive initiative even if the wording is imperfect.",
+    "RECOGNISE ACHIEVEMENT: Credit useful questions, acknowledgement of uncertainty, respectful challenge, practical proposals, checking understanding, agreement of next steps and ownership. Do not overlook these simply because other parts of the transcript are imperfect.",
+    "EVIDENCE: Evidence quotes must be exact short excerpts from learner turns only. Use only reliable, meaningful excerpts. If a phrase may be a transcription error or does not clearly support the judgement, omit it. Never invent or repair a quote.",
     "Score each criterion from 0 to 100. Weights must be exactly: Clarity 25, Structure 25, Clarity and economy 35, Verbal coherence 10, Client interaction and ownership 5. overallScore is the weighted average rounded to an integer.",
-    "Return concise, specific feedback. Return ONLY valid JSON with keys overallScore, level, overallComment, criteria, strengths, improvements, transcriptLimitation. Each criteria item has name, weight, score, rationale, evidence (array of exact quotes). strengths and improvements are arrays of 2–4 strings.",
-    "The transcript may contain speech-recognition errors; mention this limitation and avoid penalising likely transcription artefacts."
+    "Return balanced, specific feedback: identify what worked as well as the most useful improvements. Avoid describing ordinary conversational hesitation as failure.",
+    "Return ONLY valid JSON with keys overallScore, level, overallComment, criteria, strengths, improvements, transcriptLimitation. Each criteria item has name, weight, score, rationale, evidence (array of exact quotes). strengths and improvements are arrays of 2–4 strings.",
+    "If transcription noise materially limits confidence, say so plainly in transcriptLimitation and explain that uncertain wording was excluded from scoring."
   ].join("\n");
+
   const user = "SCENARIO:\n" + JSON.stringify({
     title:s.title, learnerRole:s.learnerRole, partnerRole:s.partnerRole,
     context:s.context, challenge:s.challenge, objective:s.objective,
@@ -373,11 +392,13 @@ function assessConversation(scenario, transcript) {
     let raw=String(result.text).trim().replace(/^\u0060\u0060\u0060(?:json)?\s*/i,"").replace(/\s*\u0060\u0060\u0060$/,"");
     report=JSON.parse(raw);
   } catch(e) { throw new Error("The feedback could not be read. Please try the assessment again."); }
+
   const weights=[25,25,35,10,5];
   const names=["Clarity","Structure","Clarity and economy","Verbal coherence","Client interaction and ownership"];
   report.criteria=names.map(function(name,i) {
     const item=(report.criteria||[]).find(function(x){return x.name===name;})||{};
-    return {name:name,weight:weights[i],score:Math.max(0,Math.min(100,Number(item.score)||0)),
+    const numeric=Number(item.score);
+    return {name:name,weight:weights[i],score:Number.isFinite(numeric)?Math.max(0,Math.min(100,numeric)):0,
       rationale:String(item.rationale||"").slice(0,600),
       evidence:Array.isArray(item.evidence)?item.evidence.filter(function(q){return typeof q==="string";}).slice(0,3):[]};
   });
@@ -386,6 +407,6 @@ function assessConversation(scenario, transcript) {
   report.overallComment=String(report.overallComment||"").slice(0,1000);
   report.strengths=Array.isArray(report.strengths)?report.strengths.slice(0,4):[];
   report.improvements=Array.isArray(report.improvements)?report.improvements.slice(0,4):[];
-  report.transcriptLimitation=String(report.transcriptLimitation||"This assessment is based on the available transcript, which may contain speech-recognition errors.").slice(0,500);
+  report.transcriptLimitation=String(report.transcriptLimitation||"This assessment is based on the available transcript, which may contain speech-recognition errors. Uncertain wording should not be treated as evidence of poor communication.").slice(0,500);
   return report;
 }
