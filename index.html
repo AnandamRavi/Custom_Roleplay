@@ -62,6 +62,22 @@
     .hub-link{margin-top:auto;font-size:14px;font-weight:800;color:#2457a6}.custom .hub-link{color:#23734d}.hub-link b{font-size:18px;margin-left:5px}
     .hub-footer{text-align:center;color:#778397;font-size:12px;margin:22px 0 10px;letter-spacing:.02em}#designerWorkspace{padding-top:10px}
     @media(max-width:680px){.hub-hero{padding:29px 24px}.hub-mark{right:-72px;opacity:.4}.hub-grid{grid-template-columns:1fr}.hub-card{min-height:250px;padding:23px}.hub-topline{margin-bottom:18px}}
+    .hub-hero-secondary{margin-top:13px!important;color:#c7d9e7!important}
+    .hub-intro{display:flex;justify-content:space-between;align-items:end;gap:22px;padding:22px 4px 13px}
+    .hub-intro h2{font-size:25px;letter-spacing:-.03em;margin:5px 0 0}
+    .hub-intro>p{max-width:390px;color:#667085;font-size:14px;margin:0 0 3px}
+    .hub-step{font-size:10px;font-weight:800;letter-spacing:.15em;color:#718096}
+    .hub-card{min-height:320px;padding:27px}
+    .hub-card-top{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:19px}
+    .hub-card-icon{margin:0}
+    .hub-pill{font-size:9px;letter-spacing:.1em;font-weight:800;color:#60718a;background:#f0f3f7;border-radius:20px;padding:7px 10px}
+    .hub-how{margin:28px 2px 0;padding:22px 24px;border:1px solid #e2e8ef;border-radius:17px;background:#fff}
+    .hub-how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:15px}
+    .hub-how-grid strong{font-size:15px;color:#27364a}
+    .hub-how-grid p{font-size:13px;color:#667085;line-height:1.55;margin:5px 0 0}
+    .hub-card:focus-visible{outline:3px solid #7da9d8;outline-offset:3px}
+    @media(max-width:680px){.hub-intro{display:block}.hub-intro>p{margin-top:9px}.hub-how-grid{grid-template-columns:1fr;gap:15px}.hub-how{padding:19px}.hub-card{min-height:270px}}
+
 
   </style>
 </head>
@@ -70,30 +86,46 @@
 <main>
 
   <section class="hub" id="practiceHub">
-    <div class="hub-topline">WORKPLACE COMMUNICATION PRACTICE</div>
+    <div class="hub-topline">A WORKPLACE COMMUNICATION PRACTICE SPACE</div>
     <div class="hub-hero">
       <div class="hub-copy">
-        <div class="hub-kicker">PRACTISE · EXPERIMENT · IMPROVE</div>
-        <h1>Build confidence through conversation.</h1>
-        <p>Choose a voice-led role-play to practise a defined workplace situation, or create your own scenario and shape the conversation from the ground up.</p>
+        <div class="hub-kicker">REALISTIC CONVERSATIONS · A SAFE SPACE TO PRACTISE</div>
+        <h1>Better conversations begin with practice.</h1>
+        <p>Workplace conversations can be challenging: explaining a complex idea, handling a difficult client, raising a concern or finding the right words under pressure. This space lets you rehearse those moments before they happen.</p>
+        <p class="hub-hero-secondary">Explore a guided voice role-play or build a conversation around a situation you want to practise. Try different approaches, build confidence and learn through doing.</p>
       </div>
       <div class="hub-mark" aria-hidden="true"><span>↗</span><i></i><b></b></div>
     </div>
+
+    <div class="hub-intro">
+      <div><span class="hub-step">01 / CHOOSE YOUR PRACTICE</span><h2>Two ways to get started</h2></div>
+      <p>Start with a ready-made situation, or create one that reflects a real communication challenge.</p>
+    </div>
     <div class="hub-grid">
       <a class="hub-card articulation" href="https://anandamravi.github.io/Articulation-Roleplay-Mic/">
-        <div class="hub-card-icon">◖))</div><div class="hub-card-label">GUIDED PRACTICE</div>
+        <div class="hub-card-top"><div class="hub-card-icon">◖))</div><span class="hub-pill">READY-MADE SCENARIO</span></div>
+        <div class="hub-card-label">GUIDED VOICE PRACTICE</div>
         <h2>Articulation Role-play</h2>
-        <p>Practise a predefined workplace conversation through a voice-led experience. Focus on expressing ideas clearly, confidently and naturally.</p>
-        <span class="hub-link">Start articulation practice <b>→</b></span>
+        <p>Step into a defined workplace conversation and speak naturally with an AI conversation partner. Practise organising your thoughts, explaining your ideas and responding with clarity and confidence.</p>
+        <span class="hub-link">Explore Articulation Role-play <b>→</b></span>
       </a>
-      <button class="hub-card custom" type="button" onclick="openCustomDesigner()">
-        <div class="hub-card-icon">✳</div><div class="hub-card-label">CREATE YOUR OWN</div>
+      <a class="hub-card custom" href="#designerWorkspace" onclick="openCustomDesigner(); return false;">
+        <div class="hub-card-top"><div class="hub-card-icon">✳</div><span class="hub-pill">MAKE IT YOUR OWN</span></div>
+        <div class="hub-card-label">DESIGN YOUR OWN SCENARIO</div>
         <h2>Custom Role-play</h2>
-        <p>Design a realistic workplace situation, define the people involved and practise a dynamic conversation tailored to your learning goals.</p>
-        <span class="hub-link">Open scenario designer <b>→</b></span>
-      </button>
+        <p>Bring your own workplace situation. Create the roles, context and communication challenge, refine the scenario, then practise a tailored conversation with your AI partner.</p>
+        <span class="hub-link">Create a custom role-play <b>→</b></span>
+      </a>
     </div>
-    <div class="hub-footer">Two ways to practise. One goal: more effective workplace conversations.</div>
+    <div class="hub-how">
+      <span class="hub-step">02 / PRACTISE WITH PURPOSE</span>
+      <div class="hub-how-grid">
+        <div><strong>Prepare</strong><p>Choose a situation and understand the communication goal.</p></div>
+        <div><strong>Have the conversation</strong><p>Respond in your own words in a low-pressure practice space.</p></div>
+        <div><strong>Reflect and improve</strong><p>Use feedback to identify strengths and decide what to try next time.</p></div>
+      </div>
+    </div>
+    <div class="hub-footer">A practical space to experiment, build confidence and make workplace communication more effective.</div>
   </section>
   <div id="designerWorkspace" class="hidden">
   <section class="panel">
