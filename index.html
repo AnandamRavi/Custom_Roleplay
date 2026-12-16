@@ -45,11 +45,57 @@
     .altBox { border:1px solid #b9c9e2; border-radius:11px; padding:17px; margin-top:16px; background:#f8faff; }
     .notice { font-size:13px; color:#6b4d12; background:#fff7e6; border-radius:8px; padding:10px 12px; margin:10px 0; }
     .voice-card{border:1px solid var(--line);border-radius:13px;padding:17px;margin:14px 0;background:#fbfcff}.voice-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.voice-name{font-size:20px;font-weight:700}.voice-state{padding:6px 10px;border-radius:20px;background:#edf1f7;font-size:12px}.voice-state[data-state="listening"]{background:#e7f6ed;color:#17633e}.voice-state[data-state="speaking"]{background:#eaf1fc;color:#2457a6}.voice-state[data-state="processing"]{background:#fff4df;color:#805500}#liveTranscript{display:flex;flex-direction:column;gap:10px;max-height:390px;overflow:auto;padding:12px 0}.bubble{max-width:86%;padding:11px 14px;border-radius:12px;white-space:pre-wrap}.bubble.partner{background:#edf2fa;align-self:flex-start}.bubble.learner{background:#e9f5ed;align-self:flex-end}.bubble strong{display:block;font-size:11px;color:#52647c;margin-bottom:4px}.voice-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.report-score{font-size:36px;font-weight:700;color:var(--accent)}.criterion{border-top:1px solid var(--line);padding:13px 0}.criterion-head{display:flex;justify-content:space-between;gap:10px;font-weight:700}.bar{height:7px;background:#edf0f4;border-radius:8px;overflow:hidden;margin:8px 0}.bar span{display:block;height:100%;background:#4b78bb}.quote{border-left:3px solid #b9c9df;padding:4px 10px;margin:7px 0;color:#475467;font-size:13px}\n    @media(max-width:620px) { main{padding:16px 11px 35px}.panel{padding:17px}h1{font-size:23px}.actions button{flex:1 1 100%}.fieldTop{align-items:flex-start} }
+
+    .hub{padding:18px 0 8px}.hub-topline{font-size:11px;font-weight:800;letter-spacing:.16em;color:#63738b;margin:2px 2px 28px}
+    .hub-hero{position:relative;overflow:hidden;border-radius:22px;padding:38px 40px;margin-bottom:18px;background:linear-gradient(120deg,#172d4d 0%,#244d78 58%,#39718b 100%);color:#fff;box-shadow:0 16px 38px rgba(25,49,78,.16)}
+    .hub-copy{position:relative;z-index:1;max-width:650px}.hub-kicker{font-size:10px;font-weight:800;letter-spacing:.18em;color:#b9d8e6;margin-bottom:13px}
+    .hub-hero h1{font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.04em;margin:0 0 14px;max-width:590px}
+    .hub-hero p{font-size:16px;line-height:1.7;color:#e0eaf2;max-width:600px;margin:0}
+    .hub-mark{position:absolute;right:8%;top:12%;width:190px;height:190px;border:1px solid rgba(255,255,255,.18);border-radius:50%;opacity:.7}
+    .hub-mark:before,.hub-mark:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.18);border-radius:50%;inset:22px}.hub-mark:after{inset:48px}
+    .hub-mark span{position:absolute;right:30px;top:16px;font-size:40px;color:#c9e4e8}.hub-mark i,.hub-mark b{position:absolute;width:9px;height:9px;border-radius:50%;background:#c9e4e8;left:22px;top:72px}.hub-mark b{left:auto;right:22px;top:120px;background:#f0c98b}
+    .hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.hub-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:290px;padding:27px;border-radius:19px;border:1px solid #e0e6ee;background:#fff;color:#202938;text-decoration:none;box-shadow:0 8px 24px rgba(30,48,72,.055);transition:transform .18s ease,box-shadow .18s ease}
+    .hub-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(30,48,72,.1)}button.hub-card{font:inherit;cursor:pointer;width:100%}
+    .hub-card-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:700;margin-bottom:22px;background:#eaf1fa;color:#285b91}
+    .custom .hub-card-icon{background:#edf4ef;color:#28704d}.hub-card-label{font-size:10px;letter-spacing:.15em;font-weight:800;color:#6b7a8f;margin-bottom:7px}
+    .hub-card h2{font-size:23px;letter-spacing:-.025em;margin:0 0 9px}.hub-card p{font-size:14px;line-height:1.65;color:#667085;margin:0 0 22px;max-width:440px}
+    .hub-link{margin-top:auto;font-size:14px;font-weight:800;color:#2457a6}.custom .hub-link{color:#23734d}.hub-link b{font-size:18px;margin-left:5px}
+    .hub-footer{text-align:center;color:#778397;font-size:12px;margin:22px 0 10px;letter-spacing:.02em}#designerWorkspace{padding-top:10px}
+    @media(max-width:680px){.hub-hero{padding:29px 24px}.hub-mark{right:-72px;opacity:.4}.hub-grid{grid-template-columns:1fr}.hub-card{min-height:250px;padding:23px}.hub-topline{margin-bottom:18px}}
+
   </style>
 </head>
 <body>
 <iframe id="appsScriptBridge" title="Apps Script connection" aria-hidden="true" style="display:none;width:0;height:0;border:0"></iframe>
 <main>
+
+  <section class="hub" id="practiceHub">
+    <div class="hub-topline">WORKPLACE COMMUNICATION PRACTICE</div>
+    <div class="hub-hero">
+      <div class="hub-copy">
+        <div class="hub-kicker">PRACTISE · EXPERIMENT · IMPROVE</div>
+        <h1>Build confidence through conversation.</h1>
+        <p>Choose a voice-led role-play to practise a defined workplace situation, or create your own scenario and shape the conversation from the ground up.</p>
+      </div>
+      <div class="hub-mark" aria-hidden="true"><span>↗</span><i></i><b></b></div>
+    </div>
+    <div class="hub-grid">
+      <a class="hub-card articulation" href="https://anandamravi.github.io/Articulation-Roleplay-Mic/">
+        <div class="hub-card-icon">◖))</div><div class="hub-card-label">GUIDED PRACTICE</div>
+        <h2>Articulation Role-play</h2>
+        <p>Practise a predefined workplace conversation through a voice-led experience. Focus on expressing ideas clearly, confidently and naturally.</p>
+        <span class="hub-link">Start articulation practice <b>→</b></span>
+      </a>
+      <button class="hub-card custom" type="button" onclick="openCustomDesigner()">
+        <div class="hub-card-icon">✳</div><div class="hub-card-label">CREATE YOUR OWN</div>
+        <h2>Custom Role-play</h2>
+        <p>Design a realistic workplace situation, define the people involved and practise a dynamic conversation tailored to your learning goals.</p>
+        <span class="hub-link">Open scenario designer <b>→</b></span>
+      </button>
+    </div>
+    <div class="hub-footer">Two ways to practise. One goal: more effective workplace conversations.</div>
+  </section>
+  <div id="designerWorkspace" class="hidden">
   <section class="panel">
     <div class="eyebrow">Workplace communication practice</div>
     <h1>Workplace Role-play Designer</h1>
@@ -117,7 +163,9 @@
 <div id="liveTranscript" aria-live="polite"></div><label for="learnerDraft"><strong>Your response</strong></label><textarea id="learnerDraft" disabled placeholder="Your recognised speech will appear here. You can correct it, or type a response."></textarea>
 <p class="muted">The microphone listens after your partner finishes. Your response is sent after five seconds of silence. If voice recognition is unavailable, type here and press Ctrl + Enter.</p>
 <div class="voice-actions"><button class="secondary" id="replayPartnerBtn" onclick="replayPartner()" disabled>Repeat partner</button><button class="primary" id="finishRoleplayBtn" onclick="finishCustomRoleplay()" disabled>Finish and get feedback</button></div></div>
-<div id="reportPanel" class="hidden"><div class="eyebrow">Your feedback</div><h1>Communication assessment</h1><div class="report-score" id="reportScore"></div><h2 id="reportLevel"></h2><p id="reportComment"></p><div id="reportCriteria"></div><h2>What went well</h2><ul id="reportStrengths"></ul><h2>What to work on next</h2><ul id="reportImprovements"></ul><p class="muted" id="reportLimit"></p><button class="secondary" onclick="returnToScenarioEditor()">Back to scenario editor</button></div></section>\n</main>
+<div id="reportPanel" class="hidden"><div class="eyebrow">Your feedback</div><h1>Communication assessment</h1><div class="report-score" id="reportScore"></div><h2 id="reportLevel"></h2><p id="reportComment"></p><div id="reportCriteria"></div><h2>What went well</h2><ul id="reportStrengths"></ul><h2>What to work on next</h2><ul id="reportImprovements"></ul><p class="muted" id="reportLimit"></p><button class="secondary" onclick="returnToScenarioEditor()">Back to scenario editor</button></div></section>\n
+  </div>
+</main>
 
 <script>
   // Add the deployed Apps Script web-app URL here. It must end in /exec.
@@ -192,6 +240,8 @@
       sendBridgeMessage({source:"custom-roleplay-page", id, method, args});
     });
   }
+
+  function openCustomDesigner() { $("practiceHub").classList.add("hidden"); $("designerWorkspace").classList.remove("hidden"); window.scrollTo({top:0,behavior:"smooth"}); }
 
   const $ = id => document.getElementById(id);
   const FIELD_DEFS = [
