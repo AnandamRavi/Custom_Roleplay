@@ -63,6 +63,10 @@ h2{font-size:clamp(1.8rem,3.4vw,2.5rem);font-weight:700;margin-bottom:28px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:14px}
 .card.one{border-top:8px solid var(--teal)} .card.two{border-top:8px solid var(--gold)}
+.card.three{grid-column:1/-1;border-top:8px solid var(--plum)}
+.video-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:18px;background:#000;margin-top:8px}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.card.three .btn{background:var(--plum);border-color:var(--plum);color:#fff}
 .card h3{font-size:1.6rem;font-weight:700}
 .card p{margin:0;color:var(--muted);flex:1}
 .card .btn{align-self:flex-start;margin-top:8px}
@@ -136,13 +140,22 @@ footer{padding:40px 0 56px;color:var(--muted);font-size:.9rem}
       <svg class="icon" viewBox="0 0 52 52" fill="none" aria-hidden="true"><rect x="19" y="6" width="14" height="24" rx="7" fill="var(--teal)"/><path d="M11 24c0 8 6 14 15 14s15-6 15-14M26 38v8M18 46h16" stroke="var(--teal)" stroke-width="3" stroke-linecap="round"/></svg>
       <h3>1. Articulation Role-play</h3>
       <p>Practise a predefined workplace conversation through a voice-led role-play.</p>
-      <a class="btn" href="#" role="button">Open Articulation Role-play</a>
+      <a class="btn" href="https://anandamravi.github.io/Articulation-Roleplay-Mic/" target="_blank" rel="noopener noreferrer">Open Articulation Role-play</a>
     </article>
     <article class="card two">
       <svg class="icon" viewBox="0 0 52 52" fill="none" aria-hidden="true"><rect x="5" y="8" width="26" height="20" rx="8" fill="var(--gold)"/><rect x="21" y="24" width="26" height="20" rx="8" fill="var(--plum)" opacity=".85"/><circle cx="14" cy="18" r="2" fill="#1A1405"/><circle cx="21" cy="18" r="2" fill="#1A1405"/><circle cx="28" cy="18" r="2" fill="#1A1405" opacity="0"/></svg>
       <h3>2. Custom Role-play Designer</h3>
       <p>Create your own workplace scenario, configure the participants and practise the conversation.</p>
-      <a class="btn" href="#" role="button">Open Custom Role-play</a>
+      <a class="btn" href="https://anandamravi.github.io/Custom_Roleplay/" target="_blank" rel="noopener noreferrer">Open Custom Role-play</a>
+    </article>
+    <article class="card three">
+      <svg class="icon" viewBox="0 0 52 52" fill="none" aria-hidden="true"><rect x="5" y="9" width="42" height="30" rx="7" stroke="var(--plum)" stroke-width="3"/><path d="M21 17.5v13l11-6.5-11-6.5Z" fill="var(--plum)"/><path d="M18 46h16M26 39v7" stroke="var(--plum)" stroke-width="3" stroke-linecap="round"/></svg>
+      <h3>3. Video-based Role-play: Setting the Client Conversation</h3>
+      <p>Practise the same client-conversation scenario with Sarah Mitchell in an interactive video-based role-play. Speak directly to the on-screen character and respond to her questions and challenges.</p>
+      <div class="video-frame">
+        <iframe src="https://share.synthesia.io/embeds/videos/5a6c4253-a10f-4cef-b09f-8c4874981c69" loading="lazy" title="Synthesia video player - Setting the client conversation" allowfullscreen allow="encrypted-media; fullscreen; microphone; screen-wake-lock;"></iframe>
+      </div>
+      <a class="btn" href="https://share.synthesia.io/5a6c4253-a10f-4cef-b09f-8c4874981c69" target="_blank" rel="noopener noreferrer">Open video role-play separately</a>
     </article>
   </div>
 </section>
