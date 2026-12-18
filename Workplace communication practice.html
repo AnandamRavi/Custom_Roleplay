@@ -64,9 +64,18 @@ h2{font-size:clamp(1.8rem,3.4vw,2.5rem);font-weight:700;margin-bottom:28px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:14px}
 .card.one{border-top:8px solid var(--teal)} .card.two{border-top:8px solid var(--gold)}
 .card.three{grid-column:1/-1;border-top:8px solid var(--plum)}
-.video-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:18px;background:#000;margin-top:8px}
+.video-frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:18px;background:#17252B;margin-top:8px}
 .video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.card.three .btn{background:var(--plum);border-color:var(--plum);color:#fff}
+.video-warning{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:clamp(14px,4vw,32px);background:linear-gradient(135deg,rgba(18,36,43,.97),rgba(46,35,57,.96));color:#fff;text-align:center}
+.video-warning-inner{width:min(100%,560px)}
+.video-warning .warning-label{display:inline-block;margin-bottom:10px;padding:5px 12px;border-radius:999px;background:#FCEBC4;color:#3B2B0A;font-size:.82rem;font-weight:700;letter-spacing:.02em}
+.video-warning h4{font:700 clamp(1.25rem,2.6vw,1.8rem)/1.1 var(--display);margin:0 0 12px}
+.video-warning p{color:#F1F3F2;margin:8px 0;font-size:clamp(.82rem,1.5vw,1rem);line-height:1.45}
+.video-warning .attempt-note{font-weight:700;color:#F5C65E}
+.video-warning button{margin-top:14px;padding:12px 20px;border:0;border-radius:999px;background:#F2A91B;color:#1A1405;font:700 .98rem var(--body);cursor:pointer}
+.video-warning button:hover{transform:translateY(-1px)}
+.video-warning button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.video-warning[hidden]{display:none}
 .card h3{font-size:1.6rem;font-weight:700}
 .card p{margin:0;color:var(--muted);flex:1}
 .card .btn{align-self:flex-start;margin-top:8px}
@@ -153,9 +162,18 @@ footer{padding:40px 0 56px;color:var(--muted);font-size:.9rem}
       <h3>3. Video-based Role-play: Setting the Client Conversation</h3>
       <p>Practise the same client-conversation scenario with Sarah Mitchell in an interactive video-based role-play. Speak directly to the on-screen character and respond to her questions and challenges.</p>
       <div class="video-frame">
-        <iframe src="https://share.synthesia.io/embeds/videos/5a6c4253-a10f-4cef-b09f-8c4874981c69" loading="lazy" title="Synthesia video player - Setting the client conversation" allowfullscreen allow="encrypted-media; fullscreen; microphone; screen-wake-lock;"></iframe>
+        <iframe id="synthesia-player" data-src="https://share.synthesia.io/embeds/videos/5a6c4253-a10f-4cef-b09f-8c4874981c69" title="Synthesia video player - Setting the client conversation" allowfullscreen allow="encrypted-media; fullscreen; microphone; screen-wake-lock;"></iframe>
+        <div class="video-warning" id="video-warning">
+          <div class="video-warning-inner">
+            <span class="warning-label">Important: limited monthly attempts</span>
+            <h4>Before you start</h4>
+            <p>This interactive role-play uses one of your <strong>10 monthly Synthesia attempts</strong>.</p>
+            <p class="attempt-note">Simply opening the role-play may count as an attempt, even if you do not complete the conversation.</p>
+            <p>Please continue only when you are ready to practise.</p>
+            <button type="button" id="start-synthesia">I understand – start role-play</button>
+          </div>
+        </div>
       </div>
-      <a class="btn" href="https://share.synthesia.io/5a6c4253-a10f-4cef-b09f-8c4874981c69" target="_blank" rel="noopener noreferrer">Open video role-play separately</a>
     </article>
   </div>
 </section>
@@ -228,6 +246,19 @@ function setTab(t){
 }
 document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){setTab(b.dataset.tab)})});
 setTab('art');
+
+var startSynthesia=document.getElementById('start-synthesia');
+if(startSynthesia){
+  startSynthesia.addEventListener('click',function(){
+    var player=document.getElementById('synthesia-player');
+    var warning=document.getElementById('video-warning');
+    if(player && warning && player.dataset.src){
+      player.src=player.dataset.src;
+      warning.hidden=true;
+      startSynthesia.disabled=true;
+    }
+  });
+}
 </script>
 </body>
 </html>
